@@ -13,7 +13,7 @@ These triggers apply only once this change is on the branch being pushed; `origi
 ## Validate
 - `DESCHEDULER_CHART=<tgz> python3 -m unittest discover -s tests` (chart path: unverified, supply your own). Needs the python `ansible` and `yaml` packages, `helm`, and an initialised `group_vars` submodule (tests read `group_vars/k3s.yml`); cannot run as-is on this workstation.
 - `ansible` is not installed locally: syntax-check/`--check` cannot run. Ladder is in the skill.
-- Never run a playbook without `--limit` naming one cluster; `reset-cluster.yml` and `test-command.yml` hit every cluster otherwise.
+- Never run a playbook without `--limit` naming one cluster. `reset-cluster.yml` (also needs `-e target_cluster=test-k3s`, and only `test-k3s` is allowed) and `test-command.yml` now refuse to start without it; other playbooks still run on every matching cluster when unlimited.
 
 ## Traps (from FINDINGS, not re-verified here)
 - `roles/k3s-upgrade` delegates to `groups['k3s_managers'][0]` (global group), may drain via the wrong cluster.
