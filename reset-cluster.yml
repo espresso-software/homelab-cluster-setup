@@ -8,7 +8,10 @@
   hosts: k3s
   gather_facts: false
   any_errors_fatal: true
-  # always: --tags/--skip-tags cannot skip the guard.
+  # Tagged always so ordinary --tags selection still runs this assert (an
+  # explicit --skip-tags always would skip it). The hard boundary is the
+  # destructive play's own hosts expression below, which no tag option or
+  # --start-at-task can bypass.
   tags:
     - always
   tasks:
