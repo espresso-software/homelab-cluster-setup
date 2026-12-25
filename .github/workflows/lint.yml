@@ -1,0 +1,37 @@
+name: Lint
+# Static checks only (homelab-cluster-setup#81): GitHub-hosted runner, no
+# secrets, no submodules, no inventory, contacts no hosts.
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches-ignore:
+      - main
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned tools
+        run: |
+          python -m pip install -r requirements-dev.txt
+          if [ -f requirements.yml ]; then
+            ansible-galaxy collection install -r requirements.yml
+          fi
+
+      - name: Run pre-commit hooks
+        run: pre-commit run --all-files --show-diff-on-failure

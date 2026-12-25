@@ -23,7 +23,6 @@ on:
         options:
           - test-k3s
           - game-k3s
-          - all
       tags:
         description: "The tags to run"
         type: choice
@@ -36,22 +35,6 @@ on:
           - metallb
           - pihole
           - traefik
-  push:
-    branches-ignore:
-      - main
-    paths:
-      - .github/workflows/deploy-middleware.yml
-      - roles/cilium/**
-      - roles/descheduler/**
-      - roles/metallb/**
-      - roles/longhorn/**
-      - roles/cert-manager/**
-      - roles/traefik/**
-      - roles/pihole/**
-      - deploy-middleware.yml
-      - inventory/hosts.yml
-      - group_vars/**
-      - host_vars/**
 
 jobs:
   descheduler:
@@ -71,7 +54,7 @@ jobs:
         with:
           playbook_path: deploy-middleware.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: descheduler
           vars: ""
 
@@ -90,7 +73,7 @@ jobs:
         with:
           playbook_path: deploy-middleware.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: cilium
           vars: ""
 
@@ -111,7 +94,7 @@ jobs:
         with:
           playbook_path: deploy-middleware.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: metallb
           vars: ""
 
@@ -132,7 +115,7 @@ jobs:
         with:
           playbook_path: deploy-middleware.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: longhorn
           vars: ""
 
@@ -153,7 +136,7 @@ jobs:
         with:
           playbook_path: deploy-middleware.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: cert-manager
           vars: ""
 
@@ -176,7 +159,7 @@ jobs:
         with:
           playbook_path: deploy-middleware.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: traefik
           vars: ""
 
@@ -198,6 +181,6 @@ jobs:
         with:
           playbook_path: deploy-middleware.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: pihole
           vars: ""

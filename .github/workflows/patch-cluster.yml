@@ -10,25 +10,15 @@ on:
     inputs:
       cluster:
         description: "The cluster to run the playbook on"
+        required: true
         type: choice
         options:
           - test-k3s
           - game-k3s
-          - all
       tags:
         description: "The tags to run"
         required: false
         default: "no-downtime"
-  push:
-    branches-ignore:
-      - main
-    paths:
-      - .github/workflows/patch-cluster.yml
-      - roles/k3s-patching/tasks/main.yml
-      - patch-cluster.yml
-      - inventory/hosts.yml
-      - group_vars/**
-      - host_vars/**
 
 jobs:
   test-cluster:
@@ -47,7 +37,7 @@ jobs:
         with:
           playbook_path: patch-cluster.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster || 'test-k3s' }}
           tags: ${{ github.event.inputs.tags != '' && github.event.inputs.tags || 'all' }}
           vars: ""
 

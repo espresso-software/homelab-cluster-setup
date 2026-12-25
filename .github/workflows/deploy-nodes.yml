@@ -23,7 +23,6 @@ on:
         options:
           - test-k3s
           - game-k3s
-          - all
       tags:
         description: "The tags to run"
         required: true
@@ -38,20 +37,6 @@ on:
           - init-workers
           - prereq
           - server
-  push:
-    branches-ignore:
-      - main
-    paths:
-      - .github/workflows/deploy-nodes.yml
-      - roles/k3s-server/**
-      - roles/k3s-agent/**
-      - roles/k3s-prereq/**
-      - roles/haproxy/**
-      - roles/helm/**
-      - deploy-nodes.yml
-      - inventory/hosts.yml
-      - group_vars/**
-      - host_vars/**
 
 jobs:
   ###
@@ -72,7 +57,7 @@ jobs:
         with:
           playbook_path: deploy-nodes.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: haproxy
           vars: ""
 
@@ -93,7 +78,7 @@ jobs:
         with:
           playbook_path: deploy-nodes.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: prereq
           vars: ""
 
@@ -114,7 +99,7 @@ jobs:
         with:
           playbook_path: deploy-nodes.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: init-managers
           vars: ""
 
@@ -135,7 +120,7 @@ jobs:
         with:
           playbook_path: deploy-nodes.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: init-workers
           vars: ""
 
@@ -156,7 +141,7 @@ jobs:
         with:
           playbook_path: deploy-nodes.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: helm
           vars: ""
 
@@ -178,6 +163,6 @@ jobs:
         with:
           playbook_path: deploy-nodes.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: cluster-config
           vars: ""

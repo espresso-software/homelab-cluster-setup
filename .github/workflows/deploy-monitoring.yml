@@ -6,8 +6,8 @@ on:
   workflow_call:
     inputs:
       cluster:
-        description: "The host to run the playbook on"
-        required: false
+        description: "The cluster to run the playbook against"
+        required: true
         type: string
       tags:
         description: "The tags to run"
@@ -17,12 +17,12 @@ on:
   workflow_dispatch:
     inputs:
       cluster:
-        description: "The host to run the playbook on"
+        description: "The cluster to run the playbook against"
+        required: true
         type: choice
         options:
           - test-k3s
           - game-k3s
-          - all
       tags:
         description: "The tags to run"
         type: choice
@@ -32,19 +32,6 @@ on:
           - prometheus
           - loki
           - grafana
-  push:
-    branches-ignore:
-      - main
-    paths:
-      - .github/workflows/deploy-monitoring.yml
-      - roles/node-exporter/**
-      - roles/prometheus/**
-      - roles/loki/**
-      - roles/grafana/**
-      - deploy-monitoring.yml
-      - inventory/hosts.yml
-      - group_vars/**
-      - host_vars/**
 
 jobs:
   # TODO: move node exporter to ansible-homelab repository
@@ -63,7 +50,7 @@ jobs:
         with:
           playbook_path: deploy-monitoring.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: node-exporter
           vars: ""
   prometheus:
@@ -81,7 +68,7 @@ jobs:
         with:
           playbook_path: deploy-monitoring.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: prometheus
           vars: ""
   loki:
@@ -99,7 +86,7 @@ jobs:
         with:
           playbook_path: deploy-monitoring.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: loki
           vars: ""
   grafana:
@@ -120,6 +107,6 @@ jobs:
         with:
           playbook_path: deploy-monitoring.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: grafana
           vars: ""

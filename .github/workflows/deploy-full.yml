@@ -2,39 +2,24 @@ name: Deploy Full Cluster
 permissions:
   contents: read
 
+# Dispatch-only (issue #75): no pull_request/push trigger, and no `all` target.
+# A full test reset is a separate, explicit reset-cluster.yml dispatch.
 on:
   workflow_dispatch:
     inputs:
       cluster:
         description: "The cluster to run the playbook against"
-        required: false
+        required: true
         type: choice
         options:
           - test-k3s
           - game-k3s
-          - all
-  pull_request:
-    branches:
-      - main
 
 jobs:
-  ###
-  ### RESET TEST CLUSTER BEFORE DEPLOYING
-  ###
-  reset-test-cluster:
-    if: ${{ github.event_name == 'pull_request' }}
-    uses: ./.github/workflows/reset-cluster.yml
-    with:
-      cluster: test-k3s
-    secrets: inherit
-
   deploy-nodes:
-    needs:
-      - reset-test-cluster
-    if: ${{ !failure() }}
     uses: ./.github/workflows/deploy-nodes.yml
     with:
-      cluster: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+      cluster: ${{ inputs.cluster }}
     secrets: inherit
 
   deploy-middleware:
@@ -43,7 +28,7 @@ jobs:
     if: ${{ !failure() }}
     uses: ./.github/workflows/deploy-middleware.yml
     with:
-      cluster: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+      cluster: ${{ inputs.cluster }}
     secrets: inherit
 
   deploy-monitoring:
@@ -53,5 +38,5 @@ jobs:
     if: ${{ !failure() }}
     uses: ./.github/workflows/deploy-monitoring.yml
     with:
-      cluster: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+      cluster: ${{ inputs.cluster }}
     secrets: inherit

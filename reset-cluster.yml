@@ -1,4 +1,32 @@
 ---
+# DESTRUCTIVE: wipes k3s and Longhorn data. Fail-closed guard (issue #74):
+#   ansible-playbook -i inventory/hosts.yml reset-cluster.yml \
+#     --limit test-k3s -e target_cluster=test-k3s
+# Any other limit, a missing limit, or a non-allowlisted cluster aborts before
+# facts are gathered or any host is contacted.
+- name: Guard reset target
+  hosts: k3s
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require exactly one allowlisted cluster as both limit and target_cluster
+      ansible.builtin.assert:
+        that:
+          - target_cluster is defined
+          - target_cluster is string
+          - target_cluster in ['test-k3s']
+          - ansible_limit is defined
+          - ansible_limit == target_cluster
+          - target_cluster in groups
+          - groups[target_cluster] | length > 0
+          - ansible_play_hosts_all | sort == groups[target_cluster] | intersect(groups['k3s']) | sort
+        fail_msg: >-
+          Refusing to reset. Run with exactly
+          --limit test-k3s -e target_cluster=test-k3s
+          (allowlist: test-k3s; got limit={{ ansible_limit | default('<none>') }},
+          target_cluster={{ target_cluster | default('<none>') }}).
+        quiet: true
+
 - name: Reset k3s
   hosts: k3s
   gather_facts: true
