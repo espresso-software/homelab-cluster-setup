@@ -12,13 +12,6 @@ on:
         options:
           - test-k3s
           - game-k3s
-  push:
-    branches-ignore:
-      - main
-    paths:
-      - .github/workflows/restart-nodes.yml
-      - roles/k3s-restart/tasks/main.yml
-      - restart-nodes.yml
 
 jobs:
   deploy:
@@ -37,6 +30,6 @@ jobs:
         with:
           playbook_path: restart-nodes.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: ""
           vars: ""

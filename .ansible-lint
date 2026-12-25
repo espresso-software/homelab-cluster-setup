@@ -1,0 +1,13 @@
+---
+# ansible-lint config (homelab-cluster-setup#81). Version pinned in requirements-dev.txt.
+profile: basic  # legacy code; raise to production once clean
+offline: true
+exclude_paths:
+  - .git/
+  - .github/
+  - .ansible/
+  - collections/
+  # Data submodules (separate repos, contain vault ciphertext).
+  - inventory/
+  - group_vars/
+  - host_vars/

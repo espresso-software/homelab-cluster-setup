@@ -1,0 +1,28 @@
+---
+# yamllint config compatible with ansible-lint (homelab-cluster-setup#81).
+extends: default
+
+ignore: |
+  .git/
+  .ansible/
+  collections/
+  inventory/
+  group_vars/
+  host_vars/
+
+rules:
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: false
+  document-start: disable
+  braces:
+    max-spaces-inside: 1
+  line-length:
+    max: 160
+    level: warning
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: false

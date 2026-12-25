@@ -1,26 +1,29 @@
 ---
-- name: Run command
-  gather_facts: true
+# Read-only ad-hoc check. Targets k3s managers only (never `all`), runs once per
+# invocation and never reboots. Always pass --limit with exactly one cluster,
+# e.g. --limit test-k3s.
+- name: Run read-only command on one cluster manager
+  hosts: k3s_managers
+  gather_facts: false
   become: true
-  hosts:
-    - all
-  handlers:
-    - name: Reboot
-      ansible.builtin.reboot:
-        reboot_timeout: 600
+  any_errors_fatal: true
   tasks:
-    - name: Run arbitrary command
-      ansible.builtin.shell: "kubectl get ingress -A -o wide"
-    # - name: Configure environment variables
-    #   ansible.builtin.lineinfile:
-    #     dest: /opt/gh-actions-runner/.env
-    #     line: "{{ item }}"
-    #     regexp: "^{{ item.split('=')[0] }}="
-    #     create: true
-    #   with_items:
-    #     - "http_proxy=http://{{ internet_proxy }}"
-    #     - "https_proxy=http://{{ internet_proxy }}"
-    #     - "ftp_proxy=ftp://{{ internet_proxy }}"
-    #     - "proxy=http://{{ internet_proxy }}"
-    #     - "no_proxy={{ no_proxy }}"
-    #   notify: Reboot
+    - name: Require a single-cluster limit
+      ansible.builtin.assert:
+        that:
+          - ansible_limit is defined
+          - ansible_limit in ['test-k3s', 'game-k3s', 'proxy-k3s', 'ansible-k3s']
+        fail_msg: "Pass --limit with exactly one cluster (test-k3s, game-k3s, proxy-k3s or ansible-k3s)."
+        quiet: true
+
+    - name: List ingresses
+      ansible.builtin.command: kubectl get ingress -A -o wide
+      run_once: true
+      changed_when: false
+      check_mode: false
+      register: test_command_result
+
+    - name: Show ingresses
+      ansible.builtin.debug:
+        var: test_command_result.stdout_lines
+      run_once: true

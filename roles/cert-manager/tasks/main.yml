@@ -15,9 +15,9 @@
       metadata:
         name: "{{ cert_manager_namespace }}"
 
-#TODO: -name: Create LimitRange
+# TODO: -name: Create LimitRange
 
-#TODO: -name: Create ResourceQuota
+# TODO: -name: Create ResourceQuota
 
 - name: Create temporary values file for Cert Manager
   ansible.builtin.tempfile:

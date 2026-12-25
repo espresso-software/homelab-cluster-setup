@@ -22,6 +22,9 @@ on:
 
 jobs:
   deploy:
+    # Fail closed (issue #74): only the allowlisted test cluster may be reset.
+    # reset-cluster.yml re-checks this with --limit test-k3s -e target_cluster=test-k3s.
+    if: ${{ inputs.cluster == 'test-k3s' }}
     runs-on:
       group: ansible
 
@@ -37,6 +40,7 @@ jobs:
         with:
           playbook_path: reset-cluster.yml
           inventory_path: inventory/hosts.yml
-          hosts: ${{ github.event.inputs.cluster != '' && github.event.inputs.cluster || 'test-k3s' }}
+          hosts: ${{ inputs.cluster }}
           tags: ""
-          vars: ""
+          vars: |
+            target_cluster=${{ inputs.cluster }}
