@@ -34,8 +34,24 @@ on:
           - grafana
 
 jobs:
+  # Fail closed (review on #84): workflow_call accepts any string, so reject
+  # anything but the two allowed clusters before any playbook job runs.
+  validate-target:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require test-k3s or game-k3s
+        env:
+          CLUSTER: ${{ inputs.cluster }}
+        run: |
+          case "$CLUSTER" in
+            test-k3s|game-k3s) echo "cluster: $CLUSTER" ;;
+            *) echo "::error::cluster must be test-k3s or game-k3s"; exit 1 ;;
+          esac
+
   # TODO: move node exporter to ansible-homelab repository
   node-exporter:
+    needs:
+      - validate-target
     if: ${{ contains(fromJSON('["all", "node-exporter", ""]'), github.event.inputs.tags) }}
     runs-on:
       group: ansible
@@ -54,6 +70,8 @@ jobs:
           tags: node-exporter
           vars: ""
   prometheus:
+    needs:
+      - validate-target
     if: ${{ !failure() && contains(fromJSON('["all", "prometheus", ""]'), github.event.inputs.tags) }}
     runs-on:
       group: ansible
@@ -72,6 +90,8 @@ jobs:
           tags: prometheus
           vars: ""
   loki:
+    needs:
+      - validate-target
     if: ${{ !failure() && contains(fromJSON('["all", "loki", ""]'), github.event.inputs.tags) }}
     runs-on:
       group: ansible
@@ -93,7 +113,7 @@ jobs:
     needs:
       - loki
       - prometheus
-    if: ${{ !failure() && contains(fromJSON('["all", "grafana", ""]'), github.event.inputs.tags) && github.event.inputs.cluster == 'game-k3s' }}
+    if: ${{ !failure() && contains(fromJSON('["all", "grafana", ""]'), github.event.inputs.tags) && inputs.cluster == 'game-k3s' }}
     runs-on:
       group: ansible
     steps:

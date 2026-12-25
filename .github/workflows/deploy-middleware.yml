@@ -37,6 +37,20 @@ on:
           - traefik
 
 jobs:
+  # Fail closed (review on #84): workflow_call accepts any string, so reject
+  # anything but the two allowed clusters before any playbook job runs.
+  validate-target:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require test-k3s or game-k3s
+        env:
+          CLUSTER: ${{ inputs.cluster }}
+        run: |
+          case "$CLUSTER" in
+            test-k3s|game-k3s) echo "cluster: $CLUSTER" ;;
+            *) echo "::error::cluster must be test-k3s or game-k3s"; exit 1 ;;
+          esac
+
   descheduler:
     needs:
       - cilium
@@ -59,6 +73,8 @@ jobs:
           vars: ""
 
   cilium:
+    needs:
+      - validate-target
     if: ${{ contains(fromJSON('["all", "cilium", ""]'), github.event.inputs.tags) }}
     runs-on:
       group: ansible
@@ -167,7 +183,7 @@ jobs:
     needs:
       - longhorn
       - metallb
-    if: ${{ !failure() && contains(fromJSON('["all", "pihole", ""]'), github.event.inputs.tags) && github.event.inputs.cluster == 'game-k3s' }}
+    if: ${{ !failure() && contains(fromJSON('["all", "pihole", ""]'), github.event.inputs.tags) && inputs.cluster == 'game-k3s' }}
     runs-on:
       group: ansible
     steps:

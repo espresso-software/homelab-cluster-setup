@@ -8,6 +8,9 @@
   hosts: k3s
   gather_facts: false
   any_errors_fatal: true
+  # always: --tags/--skip-tags cannot skip the guard.
+  tags:
+    - always
   tasks:
     - name: Require exactly one allowlisted cluster as both limit and target_cluster
       ansible.builtin.assert:
@@ -27,8 +30,15 @@
           target_cluster={{ target_cluster | default('<none>') }}).
         quiet: true
 
+# The destructive play re-validates in its hosts expression (evaluated on the
+# controller before host selection), so --start-at-task, --tags or a skipped
+# guard can never widen it beyond the one allowlisted cluster.
 - name: Reset k3s
-  hosts: k3s
+  hosts: >-
+    {{ 'k3s:&' ~ target_cluster
+       if ((target_cluster | default('')) in ['test-k3s']
+           and (ansible_limit | default('')) == target_cluster)
+       else undef(hint='Refusing to reset: run with exactly --limit test-k3s -e target_cluster=test-k3s') }}
   gather_facts: true
   become: true
   tasks:
