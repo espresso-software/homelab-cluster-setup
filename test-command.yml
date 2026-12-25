@@ -3,12 +3,19 @@
 # invocation and never reboots. Always pass --limit with exactly one cluster,
 # e.g. --limit test-k3s.
 - name: Run read-only command on one cluster manager
-  hosts: k3s_managers
+  # Validated on the controller before host selection, so --start-at-task or
+  # --tags cannot bypass the single-cluster requirement.
+  hosts: >-
+    {{ 'k3s_managers:&' ~ ansible_limit
+       if (ansible_limit | default('')) in ['test-k3s', 'game-k3s', 'proxy-k3s', 'ansible-k3s']
+       else undef(hint='Pass --limit with exactly one cluster (test-k3s, game-k3s, proxy-k3s or ansible-k3s).') }}
   gather_facts: false
   become: true
   any_errors_fatal: true
   tasks:
     - name: Require a single-cluster limit
+      tags:
+        - always
       ansible.builtin.assert:
         that:
           - ansible_limit is defined

@@ -11,3 +11,8 @@ exclude_paths:
   - inventory/
   - group_vars/
   - host_vars/
+# Lint-only values so the guarded hosts expressions in reset-cluster.yml and
+# test-command.yml parse during syntax-check. No runtime effect.
+extra_vars:
+  target_cluster: test-k3s
+  ansible_limit: test-k3s
